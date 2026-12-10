@@ -1,0 +1,51 @@
+.piece {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  flex-shrink: 0;
+  background-color: var(--piece-color);
+  border: 1.5px solid black;
+  color: white;
+  font-weight: 700;
+  line-height: 1;
+  position: relative;
+}
+
+.pin {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  font-size: 11px;
+  box-shadow: 0 1.5px 0 black;
+}
+
+.dot {
+  width: 13px;
+  height: 13px;
+  border-radius: 3px;
+}
+
+.pin.large {
+  width: 30px;
+  height: 30px;
+  font-size: 15px;
+  box-shadow: 0 2px 0 black;
+}
+
+.dot.large {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+}
+
+.count {
+  position: absolute;
+  top: -8px;
+  right: -9px;
+  font-size: 9px;
+  color: black;
+  background-color: white;
+  border: 1px solid black;
+  border-radius: 6px;
+  padding: 0 2px;
+}

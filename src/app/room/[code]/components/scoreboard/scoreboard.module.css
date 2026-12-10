@@ -1,0 +1,60 @@
+.scoreboard {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border: 1.5px solid black;
+  border-radius: 10px;
+  background-color: var(--tile-bg-color);
+  flex-shrink: 0;
+  max-height: 30dvh;
+  overflow-y: auto;
+}
+
+.heading {
+  font-size: 14px;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  list-style: none;
+  font-size: 14px;
+}
+
+.player {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.offline {
+  opacity: 0.45;
+}
+
+.swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1px solid black;
+  flex-shrink: 0;
+}
+
+.name {
+  flex: 1;
+}
+
+.giver {
+  color: var(--theme-color);
+}
+
+.host {
+  color: var(--muted-color);
+}
+
+.score {
+  font-weight: 700;
+  min-width: 18px;
+  text-align: right;
+}

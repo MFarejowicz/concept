@@ -1,0 +1,125 @@
+:root {
+  --main-bg-color: #f7f5f1;
+  --tile-bg-color: #fffdf9;
+  --muted-color: #8b867c;
+  --alert-color: #c72626;
+  --theme-color: #f17e33;
+  --outline-color: #e59700;
+  --correct-color: #3fa34d;
+  --close-color: #e0a526;
+  --off-color: #c72626;
+  --page-side-padding: 18px;
+}
+
+* {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+  scrollbar-color: #cccccc var(--main-bg-color);
+}
+
+html,
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  max-width: 100vw;
+  overflow-x: hidden;
+  background-color: var(--main-bg-color);
+  color: #1d1d1d;
+}
+
+/* custom focus outline */
+:focus-visible {
+  outline: 1px solid var(--outline-color);
+}
+
+/* unset all properties to avoid browser defaults, but
+do set a custom border when focused */
+a {
+  all: unset;
+  cursor: pointer;
+}
+a:focus-visible {
+  outline: 1px solid var(--outline-color);
+}
+
+/* unset all properties to avoid browser defaults, but
+do set a custom outline when focused */
+button {
+  all: unset;
+  cursor: pointer;
+}
+button:focus-visible {
+  outline: 2px solid var(--outline-color);
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+
+/* unset all properties to avoid browser defaults, but
+do set a custom outline when focused */
+input {
+  all: unset;
+}
+input:focus-visible {
+  outline: 2px solid var(--outline-color);
+}
+
+main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 0px var(--page-side-padding);
+}
+
+.button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-sizing: border-box;
+  border: 1.5px solid black;
+  border-radius: 8px;
+  padding: 6px 12px;
+  background-color: var(--tile-bg-color);
+  text-align: center;
+}
+.button:not(:disabled):hover {
+  background-color: #fff;
+  box-shadow: 0 2px 0 black;
+  transform: translateY(-1px);
+}
+
+.button-primary {
+  background-color: black;
+  color: var(--main-bg-color);
+}
+.button-primary:not(:disabled):hover {
+  background-color: #333;
+  box-shadow: 0 2px 0 var(--theme-color);
+}
+
+.input {
+  border: 1.5px solid black;
+  border-radius: 8px;
+  padding: 6px 10px;
+  background-color: var(--tile-bg-color);
+}
+
+.muted {
+  color: var(--muted-color);
+}
+
+.ellipsis {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.no-select {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}

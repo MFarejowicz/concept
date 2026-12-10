@@ -1,0 +1,163 @@
+.feed {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  min-height: 220px;
+  padding: 10px;
+  border: 1.5px solid black;
+  border-radius: 10px;
+  background-color: var(--tile-bg-color);
+}
+
+.heading {
+  font-size: 14px;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  list-style: none;
+  font-size: 14px;
+}
+
+.guess {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 6px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+}
+
+.guess.CORRECT {
+  border-color: var(--correct-color);
+  background-color: #e3f3e5;
+}
+
+.guess.CLOSE {
+  border-color: var(--close-color);
+}
+
+.guess.OFF {
+  opacity: 0.55;
+}
+
+.swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1px solid black;
+  flex-shrink: 0;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.name {
+  font-size: 11px;
+  color: var(--muted-color);
+}
+
+.text {
+  overflow-wrap: anywhere;
+}
+
+.badge {
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 4px;
+  padding: 1px 5px;
+  color: white;
+  flex-shrink: 0;
+}
+
+.badge.CORRECT {
+  background-color: var(--correct-color);
+}
+
+.badge.CLOSE {
+  background-color: var(--close-color);
+}
+
+.badge.OFF {
+  background-color: var(--off-color);
+}
+
+.marks {
+  display: flex;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.mark {
+  font-size: 11px;
+  border: 1px solid rgba(0, 0, 0, 0.3);
+  border-radius: 4px;
+  padding: 2px 5px;
+}
+
+.mark:hover {
+  border-color: black;
+}
+
+.mark.CORRECT:hover,
+.mark.CORRECT.active {
+  background-color: var(--correct-color);
+  border-color: black;
+  color: white;
+}
+
+.mark.CLOSE:hover,
+.mark.CLOSE.active {
+  background-color: var(--close-color);
+  border-color: black;
+  color: white;
+}
+
+.mark.OFF:hover,
+.mark.OFF.active {
+  background-color: var(--off-color);
+  border-color: black;
+  color: white;
+}
+
+.form {
+  display: flex;
+  gap: 6px;
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+}
+
+.giveUp {
+  font-size: 13px;
+}
+
+/* on phones the board pushes the feed far down, so keep guessing in reach */
+@media (width < 900px) {
+  .form {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 10;
+    padding: 10px var(--page-side-padding) calc(10px + env(safe-area-inset-bottom));
+    background-color: var(--main-bg-color);
+    border-top: 1.5px solid black;
+  }
+
+  .list {
+    max-height: 40dvh;
+  }
+}

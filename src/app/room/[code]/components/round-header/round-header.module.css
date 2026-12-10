@@ -1,0 +1,51 @@
+.header {
+  grid-area: header;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.2);
+}
+
+.logo {
+  font-weight: 700;
+  font-size: 20px;
+  letter-spacing: -0.5px;
+}
+
+.code {
+  border: 1.5px solid black;
+  border-radius: 6px;
+  padding: 1px 6px;
+  font-size: 14px;
+  letter-spacing: 2px;
+}
+
+.status {
+  flex: 1;
+  min-width: 200px;
+}
+
+.clue {
+  background-color: var(--theme-color);
+  color: white;
+  border: 1.5px solid black;
+  border-radius: 6px;
+  padding: 1px 8px;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+}
+
+.small {
+  font-size: 13px;
+  padding: 3px 10px;
+}
+
+.attention {
+  border-color: var(--alert-color);
+  color: var(--alert-color);
+}

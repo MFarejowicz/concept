@@ -1,0 +1,34 @@
+.reveal {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1.5px solid black;
+  border-radius: 10px;
+  background-color: var(--tile-bg-color);
+  box-shadow: 0 3px 0 black;
+  position: sticky;
+  top: 0;
+  z-index: 4;
+}
+
+.won {
+  background-color: #e3f3e5;
+}
+
+.text {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+
+.clue {
+  font-size: 22px;
+}
+
+.next {
+  padding: 8px 18px;
+}

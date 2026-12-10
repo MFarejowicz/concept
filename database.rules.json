@@ -1,0 +1,16 @@
+{
+  "rules": {
+    "rooms": {
+      "$code": {
+        ".read": "auth != null",
+        ".write": "auth != null"
+      }
+    },
+    "secrets": {
+      "$code": {
+        ".read": "auth != null && root.child('rooms').child($code).child('round/clueGiverID').val() === auth.uid",
+        ".write": "auth != null && root.child('rooms').child($code).child('round/clueGiverID').val() === auth.uid"
+      }
+    }
+  }
+}

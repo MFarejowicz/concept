@@ -1,0 +1,11 @@
+.icon {
+  width: 60%;
+  height: 60%;
+}
+
+.swatch {
+  width: 58%;
+  height: 58%;
+  border-radius: 6px;
+  border: 1.5px solid black;
+}

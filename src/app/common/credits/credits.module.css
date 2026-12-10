@@ -1,0 +1,10 @@
+.credits {
+  font-size: 12px;
+  color: var(--muted-color);
+  text-align: center;
+  padding: 12px 0;
+}
+
+.credits a {
+  text-decoration: underline;
+}
