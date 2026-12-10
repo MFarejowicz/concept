@@ -56,7 +56,7 @@ export default function MapTooltip({ tile, camera, viewportRef, onCameraChange }
   }, [camera, onCameraChange, tile, viewportRef]);
 
   return createPortal(
-    <div ref={ref} className={styles.tooltip} style={{ visibility: "hidden" }}>
+    <div ref={ref} data-tooltip className={styles.tooltip} style={{ visibility: "hidden" }}>
       {tile.glyph.label.split(",").map((meaning) => (
         <span key={meaning} className={styles.meaning}>
           {meaning.trim()}

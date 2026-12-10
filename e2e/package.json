@@ -1,0 +1,16 @@
+{
+  "name": "glyph-e2e",
+  "private": true,
+  "description": "Browser tests that play real multiplayer rounds of glyph against a running server",
+  "scripts": {
+    "test": "node map.test.mjs && node tooltip.test.mjs && node layout.test.mjs; status=$?; node cleanup.mjs; exit $status",
+    "test:map": "node map.test.mjs",
+    "test:tooltip": "node tooltip.test.mjs",
+    "test:layout": "node layout.test.mjs",
+    "cleanup": "node cleanup.mjs"
+  },
+  "dependencies": {
+    "firebase": "^12.19.0",
+    "puppeteer-core": "^24.43.1"
+  }
+}
