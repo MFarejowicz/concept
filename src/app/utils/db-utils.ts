@@ -1,4 +1,19 @@
-import { child, get, increment, push, ref, remove, set, update } from "firebase/database";
+import {
+  child,
+  endAt,
+  get,
+  increment,
+  limitToFirst,
+  onValue,
+  orderByValue,
+  push,
+  query,
+  ref,
+  remove,
+  serverTimestamp,
+  set,
+  update,
+} from "firebase/database";
 import { database } from "@/app/firebase";
 import {
   ClueOption,
@@ -8,6 +23,7 @@ import {
   Piece,
   Player,
   Room,
+  ROOM_TTL_MS,
   Round,
   Secret,
   Tool,
@@ -25,6 +41,47 @@ import {
 
 export const roomRef = (code: string) => ref(database, `rooms/${code}`);
 export const secretRef = (code: string) => ref(database, `secrets/${code}`);
+// last activity per room, kept apart from rooms so cleanup can scan it cheaply
+export const activityRef = (code: string) => ref(database, `activity/${code}`);
+
+// ---------- activity & cleanup ----------
+
+// fire-and-forget; a missed touch only matters if a room sits idle for days
+export function touchRoom(code: string) {
+  set(activityRef(code), serverTimestamp()).catch((e) => console.log("Error touching room: ", e));
+}
+
+// small buffer so a skewed client clock can't trip the database rule
+const CLEANUP_MARGIN_MS = 10 * 60 * 1000;
+const CLEANUP_BATCH_SIZE = 25;
+
+// Deletes rooms that have been idle longer than ROOM_TTL_MS. Runs opportunistically
+// from the landing page, so there's no server or scheduler to maintain.
+export async function cleanupStaleRooms() {
+  // .info paths can't be read with get(), only with a listener
+  const offset = await new Promise<number>((resolve) =>
+    onValue(ref(database, ".info/serverTimeOffset"), (snap) => resolve(snap.val() ?? 0), {
+      onlyOnce: true,
+    })
+  );
+  const serverNow = Date.now() + offset;
+  const cutoff = serverNow - ROOM_TTL_MS - CLEANUP_MARGIN_MS;
+
+  const stale = await get(
+    query(ref(database, "activity"), orderByValue(), endAt(cutoff), limitToFirst(CLEANUP_BATCH_SIZE))
+  );
+  if (!stale.exists()) return 0;
+
+  const updates: Record<string, null> = {};
+  stale.forEach((room) => {
+    updates[`rooms/${room.key}`] = null;
+    updates[`secrets/${room.key}`] = null;
+    updates[`activity/${room.key}`] = null;
+  });
+  // one atomic write; rules see the pre-delete activity time for each secret
+  await update(ref(database), updates);
+  return stale.size;
+}
 
 // ---------- rooms & players ----------
 
@@ -58,7 +115,10 @@ export async function createRoom({ userID, name }: CreateRoomParams) {
     players: { [userID]: host },
   };
 
-  await set(roomRef(code), room);
+  await update(ref(database), {
+    [`rooms/${code}`]: room,
+    [`activity/${code}`]: serverTimestamp(),
+  });
   return code;
 }
 
@@ -73,6 +133,8 @@ interface JoinRoomParams {
   name: string;
 }
 export async function joinRoom({ room, userID, name }: JoinRoomParams) {
+  touchRoom(room.code);
+
   const existing = room.players?.[userID];
   if (existing) {
     await update(child(roomRef(room.code), `players/${userID}`), { name, online: true });
@@ -123,12 +185,14 @@ export async function startGame(room: Room) {
     updates[`players/${player.id}/score`] = 0;
   }
   await update(roomRef(room.code), updates);
+  touchRoom(room.code);
 }
 
 export async function startNextRound(room: Room) {
   const nextID = getNextClueGiverID(room);
   if (!nextID) return;
   await set(child(roomRef(room.code), "round"), newRound((room.round?.number ?? 0) + 1, nextID));
+  touchRoom(room.code);
 }
 
 export async function endGame(room: Room) {

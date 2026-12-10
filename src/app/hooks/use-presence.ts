@@ -1,7 +1,7 @@
 import { child, onDisconnect, onValue, ref, runTransaction, set } from "firebase/database";
 import { useEffect } from "react";
 import { database } from "@/app/firebase";
-import { roomRef } from "@/app/utils";
+import { roomRef, touchRoom } from "@/app/utils";
 
 // Keeps players/{id}/online accurate so turns can skip people who left
 export function usePresence(code: string, userID: string, enabled: boolean) {
@@ -14,6 +14,8 @@ export function usePresence(code: string, userID: string, enabled: boolean) {
 
     const unsubscribe = onValue(connectedRef, (snapshot) => {
       if (snapshot.val() !== true) return;
+      // someone opening the room counts as activity
+      touchRoom(code);
       onDisconnect(onlineRef)
         .set(false)
         .then(() => set(onlineRef, true));

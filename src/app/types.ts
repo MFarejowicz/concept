@@ -73,4 +73,6 @@ export interface Tool {
 }
 
 export const NAME_KEY = "glyph_name";
+// rooms nobody has touched in this long get deleted (keep in sync with database.rules.json)
+export const ROOM_TTL_MS = 48 * 60 * 60 * 1000;
 export const MAX_DOTS_PER_GROUP = 10;

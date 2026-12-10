@@ -6,10 +6,18 @@
         ".write": "auth != null"
       }
     },
+    "activity": {
+      ".read": "auth != null",
+      ".indexOn": ".value",
+      "$code": {
+        ".write": "auth != null",
+        ".validate": "newData.isNumber()"
+      }
+    },
     "secrets": {
       "$code": {
         ".read": "auth != null && root.child('rooms').child($code).child('round/clueGiverID').val() === auth.uid",
-        ".write": "auth != null && root.child('rooms').child($code).child('round/clueGiverID').val() === auth.uid"
+        ".write": "auth != null && (root.child('rooms').child($code).child('round/clueGiverID').val() === auth.uid || (!newData.exists() && root.child('activity').child($code).val() < now - 172800000))"
       }
     }
   }

@@ -2,13 +2,19 @@
 
 import classNames from "classnames";
 import { useRouter } from "next/navigation";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { PiCircleFill, PiSquareFill, PiTriangleFill } from "react-icons/pi";
 import Credits from "@/app/common/credits";
 import { UserProvider, useUser } from "@/app/contexts";
 import { roboto_mono } from "@/app/fonts";
 import { usePlayerName } from "@/app/hooks";
-import { CODE_LENGTH, createRoom, normalizeCode, roomExists } from "@/app/utils";
+import {
+  cleanupStaleRooms,
+  CODE_LENGTH,
+  createRoom,
+  normalizeCode,
+  roomExists,
+} from "@/app/utils";
 
 import styles from "./landing.module.css";
 
@@ -24,6 +30,11 @@ function Landing() {
   const [busy, setBusy] = useState(false);
 
   const cleanedName = name.trim();
+
+  // sweep out abandoned rooms in the background; failures are harmless
+  useEffect(() => {
+    cleanupStaleRooms().catch((e) => console.log("Room cleanup skipped: ", e));
+  }, []);
 
   const handleName = useCallback(
     (e: React.FormEvent<HTMLInputElement>) => {
