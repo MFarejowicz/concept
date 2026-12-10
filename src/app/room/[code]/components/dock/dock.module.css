@@ -1,0 +1,66 @@
+.dock {
+  grid-area: side;
+  /* only as tall as what's in it (no empty block before guesses arrive), up to the column */
+  align-self: start;
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+  padding: 10px;
+  border: 1.5px solid black;
+  border-radius: 10px;
+  background-color: var(--tile-bg-color);
+}
+
+.handle {
+  display: flex;
+  justify-content: center;
+  padding: 8px 0 4px;
+  border-top: 1px solid rgba(0, 0, 0, 0.12);
+  cursor: grab;
+  /* vertical swipes belong to the handle, not the page */
+  touch-action: none;
+}
+
+.pill {
+  width: 38px;
+  height: 5px;
+  border-radius: 3px;
+  background-color: rgba(0, 0, 0, 0.25);
+  transition: background-color 0.12s ease;
+}
+
+.handle:hover .pill {
+  background-color: rgba(0, 0, 0, 0.45);
+}
+
+.drawer {
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+/* phones: a sheet stuck to the bottom of the screen, handle on top */
+@media (width < 900px) {
+  .dock {
+    /* full width again: the desktop "start" alignment would shrink it to fit */
+    align-self: stretch;
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
+    margin: 0 calc(-1 * var(--page-side-padding));
+    padding: 0 var(--page-side-padding) calc(10px + env(safe-area-inset-bottom));
+    border-width: 1px 0 0;
+    border-radius: 0;
+  }
+
+  .handle {
+    order: -1;
+    border-top: none;
+  }
+
+  .drawer {
+    max-height: 40dvh;
+    overflow-y: auto;
+  }
+}

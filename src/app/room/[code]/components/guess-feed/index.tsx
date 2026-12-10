@@ -28,15 +28,16 @@ export default function GuessFeed({ room, round, me, clue }: Props) {
   const [draft, setDraft] = useState("");
   const listRef = useRef<HTMLOListElement>(null);
 
+  // newest first, right under the input
   const guesses = useMemo(
-    () => Object.values(round.guesses ?? {}).sort((a, b) => a.createdAt - b.createdAt),
+    () => Object.values(round.guesses ?? {}).sort((a, b) => b.createdAt - a.createdAt),
     [round.guesses]
   );
 
   // keep the newest guess in view
   useEffect(() => {
     const list = listRef.current;
-    if (list) list.scrollTop = list.scrollHeight;
+    if (list) list.scrollTop = 0;
   }, [guesses.length]);
 
   const handleSubmit = useCallback(
@@ -73,16 +74,39 @@ export default function GuessFeed({ room, round, me, clue }: Props) {
 
   return (
     <div className={styles.feed}>
-      <h2 className={styles.heading}>guesses</h2>
+      {isClueGiver ? (
+        isCluing && (
+          <button className={classNames("button", styles.giveUp)} onClick={handleGiveUp}>
+            give up and reveal
+          </button>
+        )
+      ) : (
+        <form className={styles.form} onSubmit={handleSubmit}>
+          <input
+            className={classNames("input", styles.input)}
+            autoComplete="off"
+            autoCorrect="off"
+            spellCheck="false"
+            placeholder={isCluing ? "your guess..." : "hang tight..."}
+            maxLength={MAX_GUESS_LENGTH}
+            disabled={!isCluing}
+            value={draft}
+            onChange={(e) => setDraft(e.currentTarget.value)}
+          />
+          <button className="button button-primary" type="submit" disabled={!isCluing || !draft.trim()}>
+            guess
+          </button>
+        </form>
+      )}
 
       <ol ref={listRef} className={styles.list}>
         {guesses.length === 0 && (
-          <li className="muted">
+          <li className={classNames("muted", styles.empty)}>
             {round.phase === "CHOOSING"
               ? "waiting for a clue..."
               : isClueGiver
                 ? "guesses will show up here for you to mark"
-                : "type a guess below"}
+                : "everyone's guesses show up here"}
           </li>
         )}
         <AnimatePresence initial={false}>
@@ -91,16 +115,20 @@ export default function GuessFeed({ room, round, me, clue }: Props) {
             return (
               <motion.li
                 key={guess.id}
+                layout="position"
                 className={classNames(styles.guess, guess.feedback && styles[guess.feedback])}
-                initial={{ opacity: 0, x: -8 }}
-                animate={{ opacity: 1, x: 0 }}
+                initial={{ opacity: 0, y: -6 }}
+                animate={{ opacity: 1, y: 0 }}
               >
                 <span
                   className={styles.swatch}
                   style={{ backgroundColor: player?.color ?? "#ccc" }}
+                  title={player?.name}
                 />
                 <span className={styles.body}>
-                  <span className={styles.name}>{player?.name ?? "someone"}</span>
+                  <span className={styles.name}>
+                    {guess.playerID === me.id ? "you" : (player?.name ?? "someone")}
+                  </span>
                   <span className={styles.text}>{guess.text}</span>
                 </span>
                 {guess.feedback && !(isClueGiver && isCluing) && (
@@ -129,31 +157,6 @@ export default function GuessFeed({ room, round, me, clue }: Props) {
           })}
         </AnimatePresence>
       </ol>
-
-      {isClueGiver ? (
-        isCluing && (
-          <button className={classNames("button", styles.giveUp)} onClick={handleGiveUp}>
-            give up and reveal
-          </button>
-        )
-      ) : (
-        <form className={styles.form} onSubmit={handleSubmit}>
-          <input
-            className={classNames("input", styles.input)}
-            autoComplete="off"
-            autoCorrect="off"
-            spellCheck="false"
-            placeholder={isCluing ? "your guess..." : "hang tight..."}
-            maxLength={MAX_GUESS_LENGTH}
-            disabled={!isCluing}
-            value={draft}
-            onChange={(e) => setDraft(e.currentTarget.value)}
-          />
-          <button className="button button-primary" type="submit" disabled={!isCluing || !draft.trim()}>
-            guess
-          </button>
-        </form>
-      )}
     </div>
   );
 }

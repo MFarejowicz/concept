@@ -1,0 +1,343 @@
+.viewport {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 380px;
+  overflow: hidden;
+  border: 1.5px solid black;
+  border-radius: 10px;
+  background-color: #e9e4da;
+  /* the map handles every touch itself: pan, pinch and drag */
+  touch-action: none;
+  cursor: grab;
+}
+
+.viewport:active {
+  cursor: grabbing;
+}
+
+.world {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+  border-radius: 18px;
+  background-color: var(--main-bg-color);
+  background-image: radial-gradient(rgba(0, 0, 0, 0.13) 1.2px, transparent 1.2px);
+  background-size: 22px 22px;
+  box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.12);
+}
+
+.sectionLabel {
+  position: absolute;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted-color);
+  text-transform: lowercase;
+  pointer-events: none;
+}
+
+.tile {
+  position: absolute;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: var(--tile-size);
+  height: var(--tile-size);
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  border-radius: 9px;
+  background-color: var(--tile-bg-color);
+}
+
+/* the picture fills most of its tile, same as in the spotlight */
+.tile .glyph {
+  width: 92%;
+  height: 92%;
+}
+
+.tile:hover,
+.inspected {
+  border-color: black;
+}
+
+.marked {
+  border: 1.5px solid black;
+  background-color: #fff;
+  box-shadow: 0 2px 0 black;
+}
+
+/* zero-size anchor at the marker's center; the mark overflows around it */
+.piece {
+  position: absolute;
+  width: 0;
+  height: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.pieceHit {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.draggable .pieceHit {
+  pointer-events: auto;
+  /* a bigger invisible grab area, mostly for fingers */
+  padding: 8px;
+  cursor: grab;
+}
+
+.draggable .pieceHit:hover {
+  filter: brightness(1.12);
+}
+
+.lifted {
+  opacity: 0;
+}
+
+.ghost {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 4px rgba(0, 0, 0, 0.3));
+}
+
+/* ---------- toolbox ---------- */
+
+.toolbox {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  max-width: calc(100% - 16px);
+  border: 1.5px solid black;
+  border-radius: 12px;
+  background-color: var(--tile-bg-color);
+  box-shadow: 0 3px 0 black;
+  cursor: default;
+  transition:
+    background-color 0.12s ease,
+    transform 0.12s ease;
+}
+
+.toolbox[data-drop-hover] {
+  background-color: #fde9dc;
+  transform: translateX(-50%) scale(1.04);
+}
+
+.toolGroups {
+  display: flex;
+  gap: 8px;
+}
+
+.toolGroup {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+}
+
+.tool {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 34px;
+  height: 38px;
+  border-radius: 8px;
+  cursor: grab;
+  touch-action: none;
+}
+
+.tool:hover {
+  background-color: var(--main-bg-color);
+}
+
+.toolGroup .tool + .tool {
+  width: 26px;
+}
+
+.toolEmpty {
+  opacity: 0.25;
+  cursor: default;
+}
+
+.toolEmpty:hover {
+  background-color: transparent;
+}
+
+.dotsLeft {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  font-size: 9px;
+  line-height: 1;
+  color: var(--muted-color);
+}
+
+.clear {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 4px;
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--muted-color);
+  white-space: nowrap;
+}
+
+.clear:not(:disabled):hover {
+  color: black;
+  background-color: var(--main-bg-color);
+}
+
+.clearConfirm,
+.clearConfirm:not(:disabled):hover {
+  color: white;
+  background-color: var(--alert-color);
+}
+
+.dropHint {
+  display: none;
+}
+
+.toolbox[data-drop-hover] .toolGroups,
+.toolbox[data-drop-hover] .clear {
+  visibility: hidden;
+}
+
+.toolbox[data-drop-hover] .dropHint {
+  display: flex;
+  position: absolute;
+  inset: 0;
+  justify-content: center;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* ---------- overlays ---------- */
+
+.caption {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  z-index: 4;
+  max-width: calc(100% - 128px);
+  padding: 6px 10px;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  border-radius: 8px;
+  background-color: rgba(255, 253, 249, 0.94);
+  color: var(--muted-color);
+  font-size: 12px;
+  pointer-events: none;
+}
+
+/* drawn on the page above everything; map-tooltip.tsx positions it */
+.tooltip {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 50;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  width: max-content;
+  max-width: min(240px, calc(100vw - 16px));
+  padding: 6px;
+  border: 1.5px solid black;
+  border-radius: 9px;
+  background-color: var(--tile-bg-color);
+  box-shadow: 0 3px 0 black;
+  font-size: 13px;
+  pointer-events: none;
+}
+
+.meaning {
+  padding: 1px 7px;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  border-radius: 6px;
+  background-color: #fff;
+  white-space: nowrap;
+}
+
+.meaning:first-child {
+  font-weight: 600;
+  border-color: black;
+}
+
+.zoom {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  z-index: 4;
+  display: flex;
+  gap: 4px;
+  cursor: default;
+}
+
+.zoom button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1.5px solid black;
+  border-radius: 8px;
+  background-color: var(--tile-bg-color);
+  box-shadow: 0 2px 0 black;
+}
+
+.zoom button:hover {
+  background-color: #fff;
+}
+
+.zoom button:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+@media (width < 900px) {
+  /* the page scrolls on narrow screens, so the map gets a set share of it,
+     plus any space left over when the page is short */
+  .viewport {
+    flex: 1 0 auto;
+    height: 62dvh;
+    min-height: 340px;
+  }
+}
+
+@media (width < 600px) {
+  .toolbox {
+    gap: 2px;
+    padding: 4px 5px;
+  }
+
+  .toolGroups {
+    gap: 3px;
+  }
+
+  .tool {
+    width: 30px;
+  }
+
+  .toolGroup .tool + .tool {
+    width: 22px;
+  }
+
+  .caption {
+    max-width: calc(100% - 124px);
+  }
+}

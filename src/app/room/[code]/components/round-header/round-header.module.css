@@ -20,6 +20,29 @@
   padding: 1px 6px;
   font-size: 14px;
   letter-spacing: 2px;
+  /* "copied!" swaps in without the button changing width */
+  min-width: 70px;
+  text-align: center;
+  box-shadow: 0 2px 0 black;
+}
+
+.code:hover {
+  background-color: #fff;
+}
+
+.code:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+.copied {
+  letter-spacing: 0;
+  background-color: var(--correct-color);
+  color: white;
+}
+
+.copied:hover {
+  background-color: var(--correct-color);
 }
 
 .status {

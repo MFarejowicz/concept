@@ -15,43 +15,23 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  overflow-y: auto;
-  min-height: 0;
-  padding: 0 4px 12px 0;
-}
-
-.side {
-  grid-area: side;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
   min-height: 0;
 }
 
+/* phones: one column. Not a grid, because a sticky grid item can't leave its own
+   row, and the guess sheet needs to stick to the bottom of the screen. */
 @media (width < 900px) {
   .game {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto auto;
-    grid-template-areas:
-      "header"
-      "board"
-      "side";
+    display: flex;
+    flex-direction: column;
+    /* at least a full screen, so the guess sheet sits at the bottom even when
+       there's little on the page (like while a clue is being picked) */
+    flex: 1;
     height: auto;
+    padding-bottom: 0;
   }
 
   .boardColumn {
-    overflow-y: visible;
-    padding: 0;
-  }
-
-  .side {
-    min-height: auto;
-  }
-}
-
-@media (width < 900px) {
-  .game {
-    /* room for the fixed guess bar */
-    padding-bottom: 80px;
+    flex: 1 0 auto;
   }
 }

@@ -1,3 +1,5 @@
+import { PieceKind } from "@/app/types";
+
 // The clue giver has one pin and a handful of dots in each group.
 // Group 0 is the main idea, 1-4 are supporting ideas.
 export interface MarkerGroup {
@@ -14,3 +16,6 @@ export const MARKER_GROUPS: MarkerGroup[] = [
   { index: 3, label: "idea 3", symbol: "3", color: "#2aa198" },
   { index: 4, label: "idea 4", symbol: "4", color: "#e05a8a" },
 ];
+
+// marker sizes in map units; a picture tile is TILE_SIZE (see board-layout.ts)
+export const PIECE_SIZE: Record<PieceKind, number> = { PIN: 30, DOT: 18 };

@@ -90,30 +90,42 @@ export function getNextClueGiverID(room: Room) {
   return online[0].id;
 }
 
-export interface PiecesOnGlyph {
-  pins: Piece[];
-  // dots grouped by marker group, so a stack shows as one dot with a count
-  dots: { group: number; pieces: Piece[] }[];
+export interface MarkedGlyph {
+  glyphID: string;
+  pieces: Piece[];
 }
 
-export function groupPiecesByGlyph(pieces: Record<string, Piece> = {}) {
-  const byGlyph: Record<string, PiecesOnGlyph> = {};
+// Pictures that have markers on them, in the order they were first marked.
+// Pieces stay in placement order so later ones draw on top, as on the map.
+export function getMarkedGlyphs(pieces: Record<string, Piece> = {}): MarkedGlyph[] {
+  const byGlyph = new Map<string, Piece[]>();
   const sorted = Object.values(pieces).sort((a, b) => a.placedAt - b.placedAt);
-
   for (const piece of sorted) {
-    const entry = (byGlyph[piece.glyph] ??= { pins: [], dots: [] });
-    if (piece.kind === "PIN") {
-      entry.pins.push(piece);
-    } else {
-      const stack = entry.dots.find((d) => d.group === piece.group);
-      if (stack) stack.pieces.push(piece);
-      else entry.dots.push({ group: piece.group, pieces: [piece] });
-    }
+    if (!piece.glyph) continue;
+    const list = byGlyph.get(piece.glyph);
+    if (list) list.push(piece);
+    else byGlyph.set(piece.glyph, [piece]);
   }
-
-  for (const entry of Object.values(byGlyph)) {
-    entry.pins.sort((a, b) => a.group - b.group);
-    entry.dots.sort((a, b) => a.group - b.group);
-  }
-  return byGlyph;
+  return [...byGlyph.entries()].map(([glyphID, list]) => ({ glyphID, pieces: list }));
 }
+
+// Copies text, falling back to a hidden textarea where the clipboard API isn't
+// available (it needs https, so it's missing when testing over a local network)
+export async function copyText(text: string) {
+  if (navigator.clipboard && window.isSecureContext) {
+    await navigator.clipboard.writeText(text);
+    return;
+  }
+  const area = document.createElement("textarea");
+  area.value = text;
+  area.setAttribute("readonly", "");
+  area.style.position = "fixed";
+  area.style.opacity = "0";
+  document.body.appendChild(area);
+  area.select();
+  const ok = document.execCommand("copy");
+  area.remove();
+  if (!ok) throw new Error("copy failed");
+}
+
+export const roomLink = (code: string) => `${window.location.origin}/room/${code}`;

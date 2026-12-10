@@ -13,13 +13,17 @@ export interface Player {
   online: boolean;
 }
 
-// A marker placed on the board by the clue giver. Pins mark the
+// A marker placed on the map by the clue giver. Pins mark the
 // idea for a group, dots add detail to that group's idea.
 export interface Piece {
   id: string;
   group: number;
   kind: PieceKind;
-  glyph: string;
+  // center of the marker in map units (see data/board-layout.ts)
+  x: number;
+  y: number;
+  // the picture it overlaps most; missing when dropped in open space
+  glyph?: string;
   placedAt: number;
 }
 
@@ -65,11 +69,6 @@ export interface Secret {
   roundID: string;
   options: ClueOption[];
   clue?: ClueOption | null;
-}
-
-export interface Tool {
-  group: number;
-  kind: PieceKind;
 }
 
 export const NAME_KEY = "glyph_name";

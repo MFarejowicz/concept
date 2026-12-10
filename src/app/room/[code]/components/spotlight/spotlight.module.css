@@ -1,0 +1,126 @@
+.spotlight {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex-shrink: 0;
+  padding: 6px 10px 10px;
+  border: 1.5px solid black;
+  border-radius: 10px;
+  background-color: var(--tile-bg-color);
+}
+
+.title {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted-color);
+}
+
+.empty {
+  font-size: 13px;
+  color: var(--muted-color);
+  padding: 2px 0;
+}
+
+/* wraps onto more rows instead of scrolling; gaps leave room for markers
+   that hang off a picture's edge */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 56px);
+  justify-content: space-between;
+  gap: 16px 12px;
+  padding: 8px 6px 2px;
+}
+
+.item {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  border-radius: 9px;
+}
+
+.replica {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+
+.tile {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  border: 1.5px solid black;
+  border-radius: 9px;
+  background-color: #fff;
+  box-shadow: 0 2px 0 black;
+}
+
+.open .tile {
+  outline: 2px solid var(--outline-color);
+  outline-offset: 2px;
+}
+
+/* see-through, so a marker never fully hides the picture under it */
+.piece {
+  position: absolute;
+  width: 0;
+  height: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  opacity: 0.85;
+}
+
+/* the picture fills most of the box (the map tiles keep their padding) */
+.tile .glyph {
+  width: 92%;
+  height: 92%;
+}
+
+.tooltip {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 10px);
+  transform: translateX(-50%);
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  width: max-content;
+  max-width: 200px;
+  padding: 6px;
+  border: 1.5px solid black;
+  border-radius: 9px;
+  background-color: var(--tile-bg-color);
+  box-shadow: 0 3px 0 black;
+  font-size: 13px;
+  cursor: default;
+}
+
+/* tooltips at the row ends open toward the middle instead of off the side */
+.tooltip.start {
+  left: 0;
+  transform: none;
+}
+
+.tooltip.end {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+
+.meaning {
+  padding: 1px 7px;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  border-radius: 6px;
+  background-color: #fff;
+  white-space: nowrap;
+}
+
+.meaning:first-child {
+  font-weight: 600;
+  border-color: black;
+}

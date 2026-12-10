@@ -10,7 +10,8 @@
   background-color: var(--tile-bg-color);
   box-shadow: 0 3px 0 black;
   position: sticky;
-  top: 0;
+  /* breathing room when it sticks to the top of the screen */
+  top: 10px;
   z-index: 4;
 }
 

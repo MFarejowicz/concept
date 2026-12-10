@@ -44,7 +44,7 @@ export default function Reveal({ room, round, me, isHost }: Props) {
         <span>
           {winner ? (
             <>
-              <strong>{winner.name}</strong> got it! +1
+              <strong>{winner.id === me.id ? "you" : winner.name}</strong> got it! +1
               {winner.id === me.id && " 🎉"}
             </>
           ) : (

@@ -5,7 +5,15 @@ import { PiCheckBold, PiCopyBold, PiCrownSimpleFill } from "react-icons/pi";
 import Credits from "@/app/common/credits";
 import { roboto_mono } from "@/app/fonts";
 import { Player, Room } from "@/app/types";
-import { getEffectiveHostID, getOnlinePlayers, getPlayers, removePlayer, startGame } from "@/app/utils";
+import {
+  copyText,
+  getEffectiveHostID,
+  getOnlinePlayers,
+  getPlayers,
+  removePlayer,
+  roomLink,
+  startGame,
+} from "@/app/utils";
 
 import styles from "./lobby.module.css";
 
@@ -29,7 +37,7 @@ export default function Lobby({ room, me }: Props) {
 
   const handleCopy = useCallback(async () => {
     try {
-      await navigator.clipboard.writeText(`${window.location.origin}/room/${room.code}`);
+      await copyText(roomLink(room.code));
       setCopied(true);
       setTimeout(() => setCopied(false), 1500);
     } catch (e) {

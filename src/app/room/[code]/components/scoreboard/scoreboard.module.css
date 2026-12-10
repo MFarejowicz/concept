@@ -1,26 +1,10 @@
-.scoreboard {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 10px;
-  border: 1.5px solid black;
-  border-radius: 10px;
-  background-color: var(--tile-bg-color);
-  flex-shrink: 0;
-  max-height: 30dvh;
-  overflow-y: auto;
-}
-
-.heading {
-  font-size: 14px;
-}
-
 .list {
   display: flex;
   flex-direction: column;
   gap: 4px;
   list-style: none;
   font-size: 14px;
+  padding: 2px 6px 4px;
 }
 
 .player {

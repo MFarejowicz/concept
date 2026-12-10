@@ -14,6 +14,7 @@ import {
   set,
   update,
 } from "firebase/database";
+import { findGlyphUnder } from "@/app/data/board-layout";
 import { database } from "@/app/firebase";
 import {
   ClueOption,
@@ -21,12 +22,12 @@ import {
   Guess,
   MAX_DOTS_PER_GROUP,
   Piece,
+  PieceKind,
   Player,
   Room,
   ROOM_TTL_MS,
   Round,
   Secret,
-  Tool,
 } from "@/app/types";
 import {
   clueKey,
@@ -239,49 +240,62 @@ export async function revealRound({ code, clue, winningGuess }: RevealRoundParam
 
 // ---------- pieces ----------
 
+const piecesPath = (code: string) => child(roomRef(code), "round/pieces");
+
 interface PlacePieceParams {
   code: string;
   round: Round;
-  tool: Tool;
-  glyph: string;
+  group: number;
+  kind: PieceKind;
+  x: number;
+  y: number;
 }
-export async function placePiece({ code, round, tool, glyph }: PlacePieceParams) {
-  const piecesRef = child(roomRef(code), "round/pieces");
-  const pieces = Object.values(round.pieces ?? {});
-  const updates: Record<string, unknown> = {};
+// Drops a new marker from the toolbox onto the map
+export async function placePiece({ code, round, group, kind, x, y }: PlacePieceParams) {
+  const pieces = Object.values(round.pieces ?? {}).filter(
+    (p) => p.group === group && p.kind === kind
+  );
+  // each group has one pin and MAX_DOTS_PER_GROUP dots
+  if (pieces.length >= (kind === "PIN" ? 1 : MAX_DOTS_PER_GROUP)) return false;
 
-  if (tool.kind === "PIN") {
-    // each group only has one pin, so placing it again moves it
-    for (const piece of pieces) {
-      if (piece.kind === "PIN" && piece.group === tool.group) {
-        updates[piece.id] = null;
-      }
-    }
-  } else {
-    const dots = pieces.filter((p) => p.kind === "DOT" && p.group === tool.group);
-    if (dots.length >= MAX_DOTS_PER_GROUP) return false;
-  }
-
-  const id = push(piecesRef).key;
+  const id = push(piecesPath(code)).key;
   if (!id) return false;
-  const piece: Piece = { id, group: tool.group, kind: tool.kind, glyph, placedAt: Date.now() };
-  updates[id] = piece;
+  const piece: Piece = {
+    id,
+    group,
+    kind,
+    ...roundPosition(x, y),
+    placedAt: Date.now(),
+  };
+  const glyph = findGlyphUnder(kind, piece.x, piece.y);
+  if (glyph) piece.glyph = glyph;
 
-  await update(piecesRef, updates);
+  await set(child(piecesPath(code), id), piece);
   return true;
 }
 
-export async function removePiece(code: string, pieceID: string) {
-  await remove(child(roomRef(code), `round/pieces/${pieceID}`));
+// Moves a marker that's already on the map; it lands on top of the others
+export async function movePiece(code: string, piece: Piece, x: number, y: number) {
+  const position = roundPosition(x, y);
+  await update(child(piecesPath(code), piece.id), {
+    ...position,
+    glyph: findGlyphUnder(piece.kind, position.x, position.y),
+    placedAt: Date.now(),
+  });
 }
 
-export async function clearGroup(code: string, round: Round, group: number) {
-  const updates: Record<string, null> = {};
-  for (const piece of Object.values(round.pieces ?? {})) {
-    if (piece.group === group) updates[piece.id] = null;
-  }
-  await update(child(roomRef(code), "round/pieces"), updates);
+export async function removePiece(code: string, pieceID: string) {
+  await remove(child(piecesPath(code), pieceID));
 }
+
+export async function clearPieces(code: string) {
+  await remove(piecesPath(code));
+}
+
+const roundPosition = (x: number, y: number) => ({
+  x: Math.round(x * 10) / 10,
+  y: Math.round(y * 10) / 10,
+});
 
 // ---------- guesses ----------
 

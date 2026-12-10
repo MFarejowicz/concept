@@ -1,9 +1,9 @@
 import classNames from "classnames";
 import Link from "next/link";
-import { useCallback } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { roboto_mono } from "@/app/fonts";
 import { ClueOption, Player, Room, Round } from "@/app/types";
-import { endGame, startNextRound } from "@/app/utils";
+import { copyText, endGame, roomLink, startNextRound } from "@/app/utils";
 
 import styles from "./round-header.module.css";
 
@@ -24,6 +24,19 @@ export default function RoundHeader({ room, round, me, isHost, clue }: Props) {
   const handleSkip = useCallback(() => {
     if (confirm(`skip ${clueGiverName}'s turn?`)) startNextRound(room);
   }, [clueGiverName, room]);
+
+  // the room code doubles as a copy-invite-link button
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) return;
+    const timeout = window.setTimeout(() => setCopied(false), 1500);
+    return () => window.clearTimeout(timeout);
+  }, [copied]);
+  const handleCopy = useCallback(() => {
+    copyText(roomLink(room.code))
+      .then(() => setCopied(true))
+      .catch((e) => console.error("Error copying link: ", e));
+  }, [room.code]);
 
   const handleEnd = useCallback(() => {
     if (confirm("end the game for everyone and go back to the lobby?")) endGame(room);
@@ -51,7 +64,13 @@ export default function RoundHeader({ room, round, me, isHost, clue }: Props) {
       <Link href="/" className={styles.logo}>
         glyph
       </Link>
-      <span className={classNames(styles.code, roboto_mono.className)}>{room.code}</span>
+      <button
+        className={classNames(styles.code, roboto_mono.className, { [styles.copied]: copied })}
+        onClick={handleCopy}
+        title="copy invite link"
+      >
+        {copied ? "copied!" : room.code}
+      </button>
       <span className="muted">round {round.number}</span>
       <span className={styles.status}>{status}</span>
       <span className={styles.actions}>

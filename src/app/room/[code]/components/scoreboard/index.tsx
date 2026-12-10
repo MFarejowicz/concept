@@ -16,9 +16,7 @@ export default function Scoreboard({ room, round, me }: Props) {
   const players = getPlayers(room).sort((a, b) => b.score - a.score || a.joinedAt - b.joinedAt);
 
   return (
-    <div className={styles.scoreboard}>
-      <h2 className={styles.heading}>scores</h2>
-      <ul className={styles.list}>
+    <ul className={styles.list}>
         {players.map((player) => (
           <li
             key={player.id}
@@ -36,7 +34,6 @@ export default function Scoreboard({ room, round, me }: Props) {
             <span className={styles.score}>{player.score}</span>
           </li>
         ))}
-      </ul>
-    </div>
+    </ul>
   );
 }
