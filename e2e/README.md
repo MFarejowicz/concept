@@ -65,3 +65,9 @@ node player.mjs mark close earth day # clue giver: correct | close | off, then t
 ```
 
 picture ids are in `src/app/data/glyphs.ts`. stop chrome when done so the player goes offline.
+
+## app icons
+
+`make-icons.mjs` isn't a test, it lives here because it needs a browser: it renders the home
+screen icons (`public/icons/*`, `src/app/apple-icon.png`) from `src/app/icon.svg`. rerun it after
+changing the logo: `node make-icons.mjs`.

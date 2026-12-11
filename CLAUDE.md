@@ -21,6 +21,9 @@ project `../nikki`. See `README.md` for the directory map and game flow.
 - `next.config.js` strips `console.log` in production builds. Use `console.error` for anything that
   must show up in prod.
 - The React Compiler is on: don't read `ref.current` during render.
+- The app is installable (web manifest in `src/app/manifest.ts`). Home screen icons are PNGs rendered
+  from `src/app/icon.svg` by `e2e/make-icons.mjs`; rerun it if the logo changes. No service worker:
+  it's a live multiplayer game, so there's nothing useful to do offline.
 - `/assets` (original board game art and rules) is git-ignored and must stay out of the repo. All
   pictures come from react-icons (credits in the footer).
 

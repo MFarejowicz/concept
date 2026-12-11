@@ -91,14 +91,15 @@ await run(async () => {
   await sleep(200);
   tip = await tipBox(Q);
   check("tooltip near the right edge stays inside the window", tip && tip.r <= winW - 7.5 && tip.l >= 7.5, tip && `${rightmost}: ${tip.l.toFixed(0)}..${tip.r.toFixed(0)} of ${winW}`);
-  // pan that picture out of the map's view: tooltip hides, then comes back
+  // pan that picture out of the map's view: the tooltip closes for good
   const vpBox = await Q.$eval('[data-glyph="red"]', (el) => { const r = el.parentElement.parentElement.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
   await mouseDrag(Q, vpBox, { x: vpBox.x + 700, y: vpBox.y }, 10);
   await sleep(700);
-  check("tooltip hides while its picture is panned out of view", !(await tipBox(Q)));
+  check("tooltip closes once its picture is panned out of view", !(await tipBox(Q)));
   await Q.click('[title="show the whole map"]');
   await sleep(500);
-  check("…and comes back when it's in view again", !!(await tipBox(Q)));
+  check("…and stays closed when the picture is back in view", !(await tipBox(Q)));
+  check("…and the picture is no longer highlighted", !(await Q.$eval(`[data-glyph="${rightmost}"]`, (el) => el.className.includes("inspected"))));
   await Q.mouse.click(5, 300);
   await sleep(200);
 

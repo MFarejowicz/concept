@@ -48,6 +48,8 @@ export default function GlyphMap({ room, round, canPlace }: Props) {
     [tipID]
   );
 
+  const closeTip = useCallback(() => setTipID(null), []);
+
   const {
     camera,
     screenToWorld,
@@ -213,6 +215,7 @@ export default function GlyphMap({ room, round, canPlace }: Props) {
           camera={camera}
           viewportRef={viewportRef}
           onCameraChange={onCameraChange}
+          onClose={closeTip}
         />
       )}
 
