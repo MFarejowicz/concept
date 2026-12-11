@@ -27,10 +27,21 @@ await run(async () => {
   });
   check("phone, picking phase: guess sheet reaches the bottom of the screen", Math.abs(pickPhone.bottom - pickPhone.vh) < 1.5, JSON.stringify(pickPhone));
   await Q.screenshot({ path: `${OUT}/v2-picking-phone.png` });
+  // opening the scores drawer slides over the page; it mustn't shrink the map
+  const mapH = () => Q.$eval("[data-glyph]", (el) => el.parentElement.parentElement.getBoundingClientRect().height);
+  const mapBefore = await mapH();
+  await Q.click('button[title="show scores"]');
+  await sleep(700);
+  const mapOpen = await mapH();
+  const sheetBottom = await Q.$eval("aside", (el) => el.getBoundingClientRect().bottom);
+  await Q.screenshot({ path: `${OUT}/v2-picking-phone-scores.png` });
+  await Q.click('button[title="hide scores"]');
+  await sleep(700);
+  const mapClosed = await mapH();
+  check("phone, short page: opening scores doesn't change the map's height", Math.abs(mapOpen - mapBefore) < 1 && Math.abs(mapClosed - mapBefore) < 1, `${mapBefore} -> ${mapOpen} -> ${mapClosed}`);
+  check("phone, short page: open sheet still reaches the bottom of the screen", Math.abs(sheetBottom - 770) < 1.5, `bottom ${sheetBottom}`);
   await Q.setViewport({ width: 1300, height: 900 });
   await sleep(700);
-  const pickH = await Q.$eval("aside", (el) => el.getBoundingClientRect().height);
-  check("while a clue is being picked, the guess panel has no empty block", pickH < 160, `panel height ${pickH.toFixed(0)}`);
   await pickEasyClue(G, Q);
 
   // room code copies the invite link
@@ -119,15 +130,16 @@ await run(async () => {
   const gFirst = await G.$eval("ol li", (li) => li.innerText.replace(/\n/g, " "));
   check("clue giver sees the guesser's name", gFirst.startsWith(qName), gFirst);
 
-  // scores drawer
+  // desktop: guesses fill the column, scores always showing at the bottom
   const scoresShown = (p) => p.evaluate(() => [...document.querySelectorAll("ul li")].some((li) => li.innerText.includes("(you)")));
-  check("scores hidden by default", !(await scoresShown(Q)));
-  await Q.click('button[title="show scores"]');
-  await sleep(500);
-  check("tapping the handle shows scores", await scoresShown(Q));
-  const handle = await rect(Q, 'button[title="hide scores"]');
-  await mouseDrag(Q, { x: handle.cx, y: handle.cy }, { x: handle.cx, y: handle.cy + 40 }, 6);
-  check("swiping the handle down hides them", !(await scoresShown(Q)));
+  const column = await Q.evaluate(() => {
+    const dock = document.querySelector("aside").getBoundingClientRect();
+    const scores = document.querySelector("aside ul").getBoundingClientRect();
+    return { dockH: dock.height, gapUnderScores: dock.bottom - scores.bottom, vh: innerHeight, handle: !!document.querySelector('button[title="show scores"]') };
+  });
+  check("desktop: guess panel fills the column", column.dockH > column.vh * 0.75, `${column.dockH.toFixed(0)} of ${column.vh}`);
+  check("desktop: scores always showing, at the bottom", (await scoresShown(Q)) && column.gapUnderScores < 20, `gap under scores ${column.gapUnderScores.toFixed(0)}`);
+  check("desktop: no scores drawer handle", !column.handle);
 
   // a late joiner
   const C = await newPlayer("cleo");
@@ -163,12 +175,19 @@ await run(async () => {
 
   const cdp = await Q.createCDPSession();
   const touch = (type, pts) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: pts.map(([x, y], id) => ({ x, y, id })) });
+  check("phone: scores hidden in the drawer by default", !(await scoresShown(Q)));
   const h = await rect(Q, 'button[title="show scores"]');
   await touch("touchStart", [[h.cx, h.cy]]);
   for (let i = 1; i <= 6; i++) { await touch("touchMove", [[h.cx, h.cy - i * 8]]); await sleep(10); }
   await touch("touchEnd", []);
   await sleep(600);
   check("phone: swiping the handle up opens scores", await scoresShown(Q));
+  const h2 = await rect(Q, 'button[title="hide scores"]');
+  await Q.mouse.click(h2.cx, h2.cy);
+  await sleep(600);
+  check("phone: tapping the handle closes them", !(await scoresShown(Q)));
+  await Q.click('button[title="show scores"]');
+  await sleep(600);
   await Q.screenshot({ path: `${OUT}/v2-guesser-phone-scores.png` });
   await G.evaluate(() => window.scrollTo(0, 0));
   await G.screenshot({ path: `${OUT}/v2-giver-phone.png` });

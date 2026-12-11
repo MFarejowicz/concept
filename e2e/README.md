@@ -39,7 +39,7 @@ eyeball a layout change on desktop and phone sizes.
 | --- | --- |
 | `map.test.mjs` | dragging markers on, moving them, dragging them back to remove; which picture a marker counts for (overlap edge cases); dropping off the map; mouse and touch panning, wheel and pinch zoom, touch placement |
 | `tooltip.test.mjs` | tap a picture for its meanings: open, close, switch; follows panning and zooming at a fixed size; stays inside the window near edges; hides when its picture is panned out of view; never opens while dragging a marker |
-| `layout.test.mjs` | spotlight, guess panel (newest first, ~4 tall on phones), scores drawer (tap and swipe), the phone bottom sheet, invite-link copying, toolbox never covering pictures, late joiners, "you got it!", round-over card |
+| `layout.test.mjs` | spotlight, guess panel (newest first, fills the column on desktop, ~4 tall on phones), scores (pinned on desktop, a drawer on phones: tap and swipe), the phone bottom sheet, invite-link copying, toolbox never covering pictures, late joiners, "you got it!", round-over card |
 
 ## playing a real game with a bot
 

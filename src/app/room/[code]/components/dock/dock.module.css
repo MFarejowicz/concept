@@ -1,8 +1,5 @@
 .dock {
   grid-area: side;
-  /* only as tall as what's in it (no empty block before guesses arrive), up to the column */
-  align-self: start;
-  max-height: 100%;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -11,6 +8,15 @@
   border: 1.5px solid black;
   border-radius: 10px;
   background-color: var(--tile-bg-color);
+}
+
+/* wide screens: scores always showing, pinned under the guesses */
+.scores {
+  flex-shrink: 0;
+  max-height: 40%;
+  overflow-y: auto;
+  padding-top: 6px;
+  border-top: 1px solid rgba(0, 0, 0, 0.12);
 }
 
 .handle {
@@ -38,13 +44,14 @@
 .drawer {
   overflow: hidden;
   flex-shrink: 0;
+  /* same divider as the always-on scores on wide screens */
+  border-top: 1px solid rgba(0, 0, 0, 0.12);
+  padding-top: 6px;
 }
 
 /* phones: a sheet stuck to the bottom of the screen, handle on top */
 @media (width < 900px) {
   .dock {
-    /* full width again: the desktop "start" alignment would shrink it to fit */
-    align-self: stretch;
     position: sticky;
     bottom: 0;
     z-index: 10;

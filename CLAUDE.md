@@ -30,7 +30,8 @@ project `../nikki`. See `README.md` for the directory map and game flow.
   under spotlight pictures. Meanings are available on demand by tapping a picture.
 - Placing markers should feel physical: drag from the floating toolbox, drag back to remove.
   Nothing should move the page or the map unexpectedly while someone is placing markers.
-- Scores are secondary: hidden in a pull-up drawer. Guess input and guesses are always visible.
+- Guess input and guesses are always visible. Scores are secondary: on desktop they sit at the
+  bottom of the guess column, always showing; on phones they're in a pull-up drawer.
 
 ## The map (`room/[code]/components/glyph-map`)
 

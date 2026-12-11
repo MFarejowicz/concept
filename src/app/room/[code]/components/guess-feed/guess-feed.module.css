@@ -1,17 +1,17 @@
+/* on wide screens the guesses fill the column above the scores */
 .feed {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  flex: 0 1 auto;
+  flex: 1 1 auto;
   min-height: 0;
 }
 
-/* grows with guesses and scrolls once the panel runs out of room */
 .list {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  flex: 0 1 auto;
+  flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
   list-style: none;
@@ -148,6 +148,10 @@
 
 /* on phones the guesses live in a bottom sheet; keep about 4 in view */
 @media (width < 900px) {
+  .feed {
+    flex: 0 1 auto;
+  }
+
   .list {
     flex: none;
     max-height: 118px;
